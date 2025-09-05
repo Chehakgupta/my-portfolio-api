@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chehak Gupta - Portfolio Playground</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f7fb;
+      color: #333;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+    }
+    main {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+    section {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #4CAF50;
+      margin-bottom: 10px;
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 10px;
+      padding: 10px;
+      background: #f9f9f9;
+      border-left: 4px solid #4CAF50;
+      border-radius: 5px;
+    }
+    a {
+      color: #4CAF50;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .search-box {
+      margin-bottom: 15px;
+    }
+    input[type="text"] {
+      padding: 8px;
+      width: 250px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 8px 15px;
+      background: #4CAF50;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚀 Chehak Gupta - Portfolio Playground</h1>
+  </header>
+  
+  <main>
+    <!-- Profile Section -->
+    <section>
+      <h2>👩‍💻 Profile</h2>
+      <div id="profile">Loading profile...</div>
+    </section>
+
+    <!-- Education Section -->
+    <section>
+      <h2>🎓 Education</h2>
+      <ul id="education">Loading education...</ul>
+    </section>
+
+    <!-- Experience Section -->
+    <section>
+      <h2>💼 Experience</h2>
+      <ul id="experiences">Loading experiences...</ul>
+    </section>
+
+    <!-- Projects Section -->
+    <section>
+      <h2>📂 Projects</h2>
+      <div class="search-box">
+        <input type="text" id="searchSkill" placeholder="Search projects by skill..." />
+        <button onclick="searchProjects()">Search</button>
+      </div>
+      <ul id="projects">Loading projects...</ul>
+    </section>
+
+    <!-- Skills Section -->
+    <section>
+      <h2>🛠 Skills</h2>
+      <ul id="skills">Loading skills...</ul>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "http://localhost:3001";
+
+    // Fetch profile
+    fetch(`${API_URL}/users`)
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("profile").innerHTML = `
+          <p><b>Name:</b> ${data.name}</p>
+          <p><b>Email:</b> ${data.email}</p>
+          <p><b>GitHub:</b> <a href="${data.github}" target="_blank">${data.github}</a></p>
+          <p><b>LinkedIn:</b> <a href="${data.linkedin}" target="_blank">${data.linkedin}</a></p>
+        `;
+      });
+
+    // Fetch education
+    fetch(`${API_URL}/education`)
+      .then(res => res.json())
+      .then(education => {
+        const list = document.getElementById("education");
+        list.innerHTML = "";
+        education.forEach(e => {
+          const li = document.createElement("li");
+          li.innerHTML = `<b>${e.degree}</b> - ${e.institution} (${e.year})`;
+          list.appendChild(li);
+        });
+      });
+
+    // Fetch experiences
+    fetch(`${API_URL}/experiences`)
+      .then(res => res.json())
+      .then(experiences => {
+        const list = document.getElementById("experiences");
+        list.innerHTML = "";
+        experiences.forEach(exp => {
+          const li = document.createElement("li");
+          li.innerHTML = `<b>${exp.role}</b> at ${exp.company} (${exp.start_year} - ${exp.end_year || "Present"})`;
+          list.appendChild(li);
+        });
+      });
+
+    // Load all projects
+    function loadProjects() {
+      fetch(`${API_URL}/projects`)
+        .then(res => res.json())
+        .then(projects => {
+          const list = document.getElementById("projects");
+          list.innerHTML = "";
+          projects.forEach(p => {
+            const li = document.createElement("li");
+            li.innerHTML = `<b>${p.title}</b> - ${p.description} 
+              [<a href="${p.link}" target="_blank">View</a>]`;
+            list.appendChild(li);
+          });
+        });
+    }
+    loadProjects();
+
+    // Search projects by skill
+    function searchProjects() {
+      const skill = document.getElementById("searchSkill").value;
+      fetch(`${API_URL}/projects/search?skill=${skill}`)
+        .then(res => res.json())
+        .then(projects => {
+          const list = document.getElementById("projects");
+          list.innerHTML = "";
+          if (projects.length === 0) {
+            list.innerHTML = "<li>No projects found for this skill.</li>";
+            return;
+          }
+          projects.forEach(p => {
+            const li = document.createElement("li");
+            li.innerHTML = `<b>${p.title}</b> - ${p.description} 
+              [<a href="${p.link}" target="_blank">View</a>]`;
+            list.appendChild(li);
+          });
+        });
+    }
+
+    // Fetch skills
+    fetch(`${API_URL}/skills`)
+      .then(res => res.json())
+      .then(skills => {
+        const list = document.getElementById("skills");
+        list.innerHTML = "";
+        skills.forEach(s => {
+          const li = document.createElement("li");
+          li.textContent = s.name + (s.level ? ` (${s.level})` : "");
+          list.appendChild(li);
+        });
+      });
+  </script>
+</body>
+</html>
